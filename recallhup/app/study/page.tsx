@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 
 type Flashcard = {
@@ -121,8 +121,63 @@ export default function StudyPage() {
   const currentCard = cards[currentIndex];
   const totalCards = cards.length;
   const progress = (completed / totalCards) * 100;
+  const [loading, setLoading] = useState(true);
+  const [deckTitle, setDeckTitle] = useState("German B2 Vocabulary");
+  useEffect(() => {
+  const params = new URLSearchParams(window.location.search);
+  const deckId = params.get("deck");
 
-  function speakWord() {
+  // If no deck was selected, use demonstration cards.
+  if (!deckId) {
+    setCards(initialCards);
+    setLoading(false);
+    return;
+  }
+
+  // Load the selected deck's information.
+  const savedDecks = localStorage.getItem("recallhub-decks");
+
+  if (savedDecks) {
+    const decks = JSON.parse(savedDecks);
+    const selectedDeck = decks.find(
+      (deck: { id: string; title: string }) => deck.id === deckId
+    );
+
+    if (selectedDeck) {
+      setDeckTitle(selectedDeck.title);
+    }
+  }
+
+  // Load the actual flashcards.
+  const savedCards = localStorage.getItem(
+    `recallhub-cards-${deckId}`
+  );
+
+  if (savedCards) {
+    const parsedCards = JSON.parse(savedCards);
+
+    const formattedCards: Flashcard[] = parsedCards.map(
+      (card: {
+        id: string;
+        front: string;
+        back: string;
+        example: string;
+      }) => ({
+        ...card,
+        repetitions: 0,
+        interval: 0,
+        easeFactor: 2.5,
+      })
+    );
+
+    setCards(formattedCards);
+  } else {
+    setCards([]);
+  }
+
+  setLoading(false);
+}, []);
+  function speakWord() {  
     if (!currentCard || !("speechSynthesis" in window)) return;
 
     window.speechSynthesis.cancel();
