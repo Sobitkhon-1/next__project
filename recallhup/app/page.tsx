@@ -61,7 +61,13 @@ export default function Home() {
           ].map((item) => (
             <Link
   key={item.name}
-  href={item.name === "Study" ? "/study" : "#"}
+ href={
+  item.name === "Study"
+    ? "/study"
+    : item.name === "My Decks"
+      ? "/decks"
+      : "#"
+}
   className="flex items-center gap-3 p-3 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition"
 >
   <item.icon size={20} />
